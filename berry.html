@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Berry — Jiwon Pyo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --cream: #f7f4ef; --warm-white: #fdfcfa; --ink: #1a1814;
+    --ink-light: #5a5650; --ink-faint: #9a9490;
+    --accent: #c8a96e; --line: rgba(26,24,20,0.1);
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--warm-white); color: var(--ink); cursor: none; overflow-x: hidden; }
+
+  .cursor { position: fixed; width: 8px; height: 8px; background: var(--ink); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); }
+  .cursor-follower { position: fixed; width: 36px; height: 36px; border: 1px solid var(--ink); border-radius: 50%; pointer-events: none; z-index: 9998; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); transform: translate(-50%,-50%); opacity: 0.4; }
+
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 28px 48px; background: rgba(253,252,250,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid transparent; transition: border-color 0.3s; }
+  nav.scrolled { border-color: var(--line); }
+  .nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 400; letter-spacing: 0.04em; color: var(--ink); text-decoration: none; }
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-light); text-decoration: none; transition: color 0.3s; }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-back { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-light); text-decoration: none; transition: color 0.3s; }
+  .nav-back:hover { color: var(--ink); }
+
+  /* HERO */
+  .hero { height: 100vh; position: relative; overflow: hidden; display: flex; flex-direction: column; background: #0d0a10; }
+
+  /* Top 2/3: title area */
+  .hero-top {
+    flex: 1; display: flex; align-items: flex-end;
+    padding: 0 48px 48px;
+    position: relative; z-index: 10;
+    opacity: 0; transform: translateY(24px);
+    animation: up 0.9s cubic-bezier(0.16,1,0.3,1) 0.6s forwards;
+  }
+  @keyframes up { to { opacity: 1; transform: translateY(0); } }
+  .hero-title-block { max-width: 680px; }
+  .hero-eyebrow { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+  .hero-eyebrow::before { content: ''; display: block; width: 20px; height: 1px; background: var(--accent); }
+  .hero-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(40px,5.5vw,76px); font-weight: 300; line-height: 1.0; letter-spacing: -0.02em; color: var(--cream); }
+  .hero-title em { font-style: italic; color: var(--accent); }
+
+  /* Bottom 1/3: 3 columns */
+  .hero-cols {
+    height: 200px; display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 2px; flex-shrink: 0;
+    opacity: 0; animation: fadeIn 0.8s ease 0.3s forwards;
+  }
+  @keyframes fadeIn { to { opacity: 1; } }
+  .hero-col {
+    position: relative; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 24px 32px;
+  }
+  .hero-col:nth-child(1) { background: linear-gradient(160deg, #1e1a28 0%, #120f1a 100%); }
+  .hero-col:nth-child(2) { background: linear-gradient(160deg, #141e28 0%, #0c1318 100%); }
+  .hero-col:nth-child(3) { background: linear-gradient(160deg, #1c1828 0%, #110f1a 100%); }
+  .col-inner { position: relative; z-index: 2; }
+  .col-round {
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 6px; opacity: 0.7;
+  }
+  .col-title { font-family: 'Cormorant Garamond', serif; font-size: 14px; font-weight: 300; color: rgba(247,244,239,0.6); line-height: 1.4; }
+  .col-meta { font-size: 11px; color: rgba(247,244,239,0.25); margin-top: 4px; font-weight: 300; }
+
+  /* rising line per col */
+  .col-line {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(200,169,110,0.6), transparent);
+    opacity: 0; transform: scaleX(0);
+  }
+  .hero-col:nth-child(1) .col-line { animation: lineIn 0.8s ease 0.8s forwards; }
+  .hero-col:nth-child(2) .col-line { animation: lineIn 0.8s ease 1.0s forwards; }
+  .hero-col:nth-child(3) .col-line { animation: lineIn 0.8s ease 1.2s forwards; }
+  @keyframes lineIn { to { opacity: 1; transform: scaleX(1); } }
+
+  .meta-line { font-size: 12px; color: rgba(247,244,239,0.4); font-weight: 300; margin-bottom: 6px; }
+  .meta-line strong { color: rgba(247,244,239,0.7); font-weight: 400; }
+
+  /* CONTEXT BAR */
+  .context-bar { display: grid; grid-template-columns: repeat(4,1fr); gap: 1px; background: var(--line); }
+  .ctx-item { background: var(--cream); padding: 28px 32px; }
+  .ctx-item label { display: block; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 8px; }
+  .ctx-item span { font-size: 13px; color: var(--ink); font-weight: 300; line-height: 1.4; }
+
+  /* SECTIONS */
+  .section { padding: 96px 48px; border-bottom: 1px solid var(--line); }
+  .section.tinted { background: var(--cream); }
+  .section.dark { background: var(--ink); color: var(--cream); }
+  .section-inner { display: grid; grid-template-columns: 260px 1fr; gap: 80px; }
+  .section-left { position: sticky; top: 108px; height: fit-content; }
+  .section-num { font-family: 'Cormorant Garamond', serif; font-size: 64px; font-weight: 300; color: var(--line); line-height: 1; margin-bottom: 12px; }
+  .section.dark .section-num { color: rgba(255,255,255,0.05); }
+  .section-tag { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .section-tag::before { content: ''; display: block; width: 14px; height: 1px; background: var(--accent); }
+  .section-heading { font-family: 'Cormorant Garamond', serif; font-size: clamp(20px,2.2vw,28px); font-weight: 400; line-height: 1.25; }
+  .section.dark .section-heading { color: var(--cream); }
+  .type-pill { display: inline-block; margin-top: 14px; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 10px; border: 1px solid var(--line); color: var(--ink-faint); border-radius: 20px; }
+
+  .content { display: flex; flex-direction: column; gap: 36px; }
+  .body-text { font-size: 15px; line-height: 1.85; color: var(--ink-light); font-weight: 300; max-width: 620px; }
+  .body-text strong { color: var(--ink); font-weight: 500; }
+  .section.dark .body-text { color: rgba(247,244,239,0.5); }
+  .section.dark .body-text strong { color: rgba(247,244,239,0.85); }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px; background: var(--line); }
+  .box { background: var(--warm-white); padding: 28px 24px; }
+  .section.tinted .box { background: var(--warm-white); }
+  .section.dark .box { background: rgba(255,255,255,0.03); }
+  .box-label { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 10px; }
+  .section.dark .box-label { color: rgba(247,244,239,0.2); }
+  .box h4 { font-size: 14px; font-weight: 500; margin-bottom: 8px; line-height: 1.3; }
+  .section.dark .box h4 { color: var(--cream); }
+  .box p { font-size: 13px; line-height: 1.72; color: var(--ink-light); font-weight: 300; }
+  .section.dark .box p { color: rgba(247,244,239,0.4); }
+
+  .pull-quote { border-left: 2px solid var(--accent); padding: 28px 28px; background: rgba(200,169,110,0.06); max-width: 620px; }
+  .section.dark .pull-quote { background: rgba(200,169,110,0.08); }
+  .pull-quote p { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-style: italic; font-weight: 300; line-height: 1.6; color: var(--ink); margin-bottom: 10px; }
+  .section.dark .pull-quote p { color: var(--cream); }
+  .pull-quote cite { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint); font-style: normal; }
+  .section.dark .pull-quote cite { color: rgba(247,244,239,0.3); }
+
+  /* Iteration rounds */
+  .iteration { display: flex; flex-direction: column; gap: 1px; background: var(--line); max-width: 720px; }
+  .iter-header {
+    background: rgba(200,169,110,0.08);
+    padding: 18px 28px;
+    display: grid; grid-template-columns: 120px 1fr 160px;
+    gap: 24px; align-items: center;
+    border-left: 3px solid var(--accent);
+  }
+  .iter-round { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
+  .iter-title { font-size: 14px; font-weight: 500; }
+  .iter-method { font-size: 11px; color: var(--ink-faint); letter-spacing: 0.06em; text-align: right; }
+  .iter-findings { background: var(--warm-white); padding: 0; }
+  .section.tinted .iter-findings { background: var(--warm-white); }
+  .finding { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); }
+  .finding-cell { padding: 22px 28px; }
+  .finding-cell.fb { background: rgba(200,169,110,0.04); }
+  .finding-cell.imp { background: var(--warm-white); }
+  .section.tinted .finding-cell.imp { background: var(--warm-white); }
+  .finding-label { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 8px; }
+  .finding-cell.fb .finding-label { color: var(--ink-faint); }
+  .finding-cell.imp .finding-label { color: var(--accent); }
+  .finding-cell h5 { font-size: 13px; font-weight: 500; margin-bottom: 6px; line-height: 1.35; }
+  .finding-cell p { font-size: 12px; line-height: 1.65; color: var(--ink-light); font-weight: 300; }
+
+  /* Image placeholder */
+  .img-placeholder {
+    width: 100%; background: var(--cream);
+    border: 1px dashed rgba(200,169,110,0.3);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 8px;
+    color: var(--ink-faint); font-size: 11px; letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .img-placeholder.tall { height: 320px; }
+  .img-placeholder.short { height: 200px; }
+  .img-placeholder span { font-size: 22px; opacity: 0.3; }
+
+  /* Barriers */
+  .barriers { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--line); max-width: 680px; }
+  .barrier-box { background: var(--warm-white); padding: 28px 22px; border-top: 2px solid rgba(200,169,110,0.2); }
+  .section.tinted .barrier-box { background: var(--warm-white); }
+  .barrier-icon { font-size: 20px; margin-bottom: 12px; opacity: 0.6; }
+  .barrier-box h5 { font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+  .barrier-box p { font-size: 12px; line-height: 1.65; color: var(--ink-light); font-weight: 300; }
+
+  /* Features */
+  .features { display: flex; flex-direction: column; gap: 1px; background: var(--line); }
+  .feature { background: var(--warm-white); display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); }
+  .section.tinted .feature-text { background: var(--warm-white); }
+  .feature-text { background: var(--warm-white); padding: 40px 36px; display: flex; flex-direction: column; justify-content: center; }
+  .feature-text .feat-num { font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 300; color: var(--accent); opacity: 0.25; line-height: 1; margin-bottom: 10px; }
+  .feature-text h4 { font-size: 16px; font-weight: 500; margin-bottom: 10px; line-height: 1.3; }
+  .feature-text p { font-size: 13px; line-height: 1.75; color: var(--ink-light); font-weight: 300; }
+  .feature-img { background: var(--cream); min-height: 280px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; color: var(--ink-faint); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; border: 1px dashed rgba(200,169,110,0.3); }
+  .feature-img span { font-size: 24px; opacity: 0.25; }
+
+  /* Reflection */
+  .r-list { display: flex; flex-direction: column; max-width: 640px; }
+  .r-item { display: grid; grid-template-columns: 36px 1fr; gap: 20px; padding: 28px 0; border-bottom: 1px solid rgba(255,255,255,0.07); }
+  .r-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .r-n { font-family: 'Cormorant Garamond', serif; font-size: 13px; font-style: italic; color: var(--accent); padding-top: 4px; }
+  .r-body h4 { font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--cream); }
+  .r-body p { font-size: 13px; line-height: 1.78; color: rgba(247,244,239,0.45); font-weight: 300; }
+
+  .footer-nav { padding: 56px 48px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); }
+  .footer-nav a { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-light); text-decoration: none; display: flex; align-items: center; gap: 10px; transition: color 0.3s; }
+  .footer-nav a:hover { color: var(--ink); }
+  .next-label { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .next-name { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 300; color: var(--ink); }
+
+  .reveal { opacity: 0; transform: translateY(28px); transition: all 0.85s cubic-bezier(0.16,1,0.3,1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .d1 { transition-delay: 0.1s; } .d2 { transition-delay: 0.2s; } .d3 { transition-delay: 0.3s; }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="cf"></div>
+
+<nav id="nav">
+  <a href="index.html" class="nav-back">← Back</a>
+  <a href="index.html" class="nav-logo">Jiwon Pyo</a>
+  <ul class="nav-links">
+    <li><a href="index.html#work">Work</a></li>
+    <li><a href="index.html#about">About</a></li>
+  </ul>
+</nav>
+
+<!-- HERO — title up top, 3 columns at bottom -->
+<section class="hero">
+  <!-- Title area -->
+  <div class="hero-top">
+    <div class="hero-title-block">
+      <div class="hero-eyebrow">Berry · UPMC · Academic Project</div>
+      <h1 class="hero-title">
+        Three rounds to get<br>it <em>right</em> for the<br>people who need it most.
+      </h1>
+    </div>
+  </div>
+  <!-- 3 research round columns at bottom -->
+  <div class="hero-cols">
+    <div class="hero-col">
+      <div class="col-line"></div>
+      <div class="col-inner">
+        <div class="col-round">Round 01</div>
+        <div class="col-title">Concept Testing with Client</div>
+        <div class="col-meta">Concept walkthrough · Discussion</div>
+      </div>
+    </div>
+    <div class="hero-col">
+      <div class="col-line"></div>
+      <div class="col-inner">
+        <div class="col-round">Round 02</div>
+        <div class="col-title">Feature Testing with Peer Navigators</div>
+        <div class="col-meta">In-depth interview · Think-aloud · Task scenarios</div>
+      </div>
+    </div>
+    <div class="hero-col">
+      <div class="col-line"></div>
+      <div class="col-inner">
+        <div class="col-round">Round 03</div>
+        <div class="col-title">Final Synthesis & Hi-fi Prototype</div>
+        <div class="col-meta">IA refinement · Journey mapping · Hi-fi design</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTEXT BAR -->
+<div class="context-bar reveal">
+  <div class="ctx-item"><label>Focus</label><span>Opioid harm reduction · Resource navigation app</span></div>
+  <div class="ctx-item"><label>Research type</label><span>Evaluative · Concept → Feature → Final testing</span></div>
+  <div class="ctx-item"><label>Methods</label><span>Prototype testing · Think-aloud · Stakeholder interviews · Task scenarios</span></div>
+  <div class="ctx-item"><label>Outcome</label><span>Fully designed hi-fi app · IA · User journey map</span></div>
+</div>
+
+<!-- ── 01 CONTEXT ── -->
+<section class="section tinted">
+  <div class="section-inner">
+    <div class="section-left reveal">
+      <div class="section-num">01</div>
+      <div class="section-tag">The Problem</div>
+      <h2 class="section-heading">Existing tools fail the people who need them most</h2>
+      <span class="type-pill">Healthcare · Service Design</span>
+    </div>
+    <div class="content">
+      <div class="reveal">
+        <p class="body-text">
+          In response to the opioid crisis, UPMC's Dr. Paul J. Joudrey needed a digital solution to support harm reduction — connecting people who use drugs to local resources, medical services, and peer support without adding friction or stigma to an already difficult journey. The challenge wasn't just technical. <strong>It was designing for people whose experiences with healthcare systems had made them distrust the very tools meant to help them.</strong>
+        </p>
+      </div>
+      <div class="reveal d1">
+        <div class="barriers">
+          <div class="barrier-box">
+            <div class="barrier-icon">⬡</div>
+            <h5>Information fragmentation</h5>
+            <p>Resources were scattered across systems. Users navigated informal sources like Reddit because nothing else was organized around their actual needs.</p>
+          </div>
+          <div class="barrier-box">
+            <div class="barrier-icon">⬡</div>
+            <h5>Mistrust in healthcare systems</h5>
+            <p>Repeated negative experiences with providers had eroded trust. Any tool that felt clinical or institutional would be dismissed before it could help.</p>
+          </div>
+          <div class="barrier-box">
+            <div class="barrier-icon">⬡</div>
+            <h5>Stigma discourages help-seeking</h5>
+            <p>The stigma of addiction — embedded in language, design, and systems — actively discouraged users from seeking the support that existed.</p>
+          </div>
+        </div>
+      </div>
+      <div class="reveal d2">
+        <div class="pull-quote">
+          <p>Designing for this population meant every word, every interaction, every piece of information architecture had to earn trust — because trust was the actual barrier, not awareness.</p>
+          <cite>— Research framing, Berry project</cite>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 02 RESEARCH PROCESS ── -->
+<section class="section">
+  <div class="section-inner">
+    <div class="section-left reveal">
+      <div class="section-num">02</div>
+      <div class="section-tag">Evaluative Research</div>
+      <h2 class="section-heading">Three rounds, three levels of validation</h2>
+      <span class="type-pill">Prototype Testing · Think-Aloud</span>
+    </div>
+    <div class="content">
+
+      <div class="reveal">
+        <p class="body-text">
+          Rather than completing research before design, we inverted the process — building a low-fidelity prototype early and using three rounds of evaluative research to test, break, and rebuild the design with real feedback at each stage. Each round targeted a different question and a different stakeholder group.
+        </p>
+      </div>
+
+      <div class="reveal d1">
+        <div class="iteration">
+
+          <!-- Round 1 -->
+          <div class="iter-header">
+            <span class="iter-round">Round 01</span>
+            <span class="iter-title">Concept Testing with Client (UPMC)</span>
+            <span class="iter-method">Concept walkthrough · Discussion</span>
+          </div>
+          <div class="iter-findings">
+            <div class="finding">
+              <div class="finding-cell fb">
+                <div class="finding-label">Feedback</div>
+                <h5>Personal goals help users start to improve their lives</h5>
+                <p>Users valued goal-setting not as an addiction tool, but as a wider life improvement entry point — a way in that didn't feel clinical.</p>
+              </div>
+              <div class="finding-cell imp">
+                <div class="finding-label">Design decision</div>
+                <h5>Broadened goal-setting beyond drug use reduction</h5>
+                <p>Incorporated a flexible goal-setting system around overall life quality — not just harm reduction metrics.</p>
+              </div>
+            </div>
+            <div class="finding">
+              <div class="finding-cell fb">
+                <div class="finding-label">Feedback</div>
+                <h5>Connecting to Peer Navigators must be simple</h5>
+                <p>The path to human support was buried. Users needed immediate, visible access — not a feature they had to hunt for.</p>
+              </div>
+              <div class="finding-cell imp">
+                <div class="finding-label">Design decision</div>
+                <h5>Peer Navigator access surfaced to main page</h5>
+                <p>Added prominent Peer Navigator access on the main page and a floating chat button — making human connection the default, not the exception.</p>
+              </div>
+            </div>
+            <div class="finding">
+              <div class="finding-cell fb">
+                <div class="finding-label">Feedback</div>
+                <h5>Inclusive visuals reduce stigma and build trust</h5>
+                <p>Neutral, non-clinical visual language actively changed how users felt about the app — before they'd read a word of content.</p>
+              </div>
+              <div class="finding-cell imp">
+                <div class="finding-label">Design decision</div>
+                <h5>Stigma-free visual system and UX writing</h5>
+                <p>Overhauled visual language and onboarding copy to remove clinical framing — inclusive, approachable, non-judgmental throughout.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Round 2 -->
+          <div class="iter-header">
+            <span class="iter-round">Round 02</span>
+            <span class="iter-title">Feature Testing with Peer Navigators*</span>
+            <span class="iter-method">In-depth interview · Think-aloud · Task scenarios</span>
+          </div>
+          <div class="iter-findings">
+            <div class="finding">
+              <div class="finding-cell fb">
+                <div class="finding-label">Feedback</div>
+                <h5>Detailed, reliable guidelines needed for in-person visits</h5>
+                <p>Users needed to know exactly what to bring — ID, insurance — before walking through a door. Uncertainty was a barrier to showing up at all.</p>
+              </div>
+              <div class="finding-cell imp">
+                <div class="finding-label">Design decision</div>
+                <h5>Clear, actionable pre-visit information</h5>
+                <p>Enhanced treatment center pages with specific visit requirements and directions — reducing the unknown so the decision to go could actually be made.</p>
+              </div>
+            </div>
+            <div class="finding">
+              <div class="finding-cell fb">
+                <div class="finding-label">Feedback</div>
+                <h5>Review perspective adds essential context</h5>
+                <p>Peer Navigators stressed that a patient's review and a family member's review of the same center communicate entirely different things — and conflating them caused confusion.</p>
+              </div>
+              <div class="finding-cell imp">
+                <div class="finding-label">Design decision</div>
+                <h5>Segmented reviews by user type</h5>
+                <p>Reviews categorized by patient vs. family member, with keyword highlights — turning informal information into structured, trustworthy signal.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Round 3 -->
+          <div class="iter-header">
+            <span class="iter-round">Round 03</span>
+            <span class="iter-title">Final Synthesis & Hi-Fidelity Prototype</span>
+            <span class="iter-method">IA refinement · Journey mapping · Hi-fi design</span>
+          </div>
+          <div class="iter-findings">
+            <div class="finding-cell imp" style="grid-column: 1/-1; background: rgba(200,169,110,0.04);">
+              <div class="finding-label">Outcome</div>
+              <h5>From two rounds of evaluative research to a fully evidenced hi-fi design</h5>
+              <p>Refined information architecture, an optimized user journey map, and a complete high-fidelity prototype — every decision traceable back to a specific research finding from rounds 01 and 02.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="reveal d2">
+        <p class="body-text" style="font-size:12px; color: var(--ink-faint);">
+          *Peer Navigators are community members with lived experience in recovery who provide trusted support and connections to essential resources for individuals using drugs.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── 03 ARTIFACTS ── -->
+<section class="section tinted">
+  <div class="section-inner">
+    <div class="section-left reveal">
+      <div class="section-num">03</div>
+      <div class="section-tag">Design Artifacts</div>
+      <h2 class="section-heading">From low-fi to hi-fi — every step grounded in research</h2>
+    </div>
+    <div class="content">
+
+      <div class="reveal">
+        <p class="body-text">The research process produced a clear progression of artifacts — each one shaped directly by the findings that came before it.</p>
+      </div>
+
+      <div class="reveal d1">
+        <div class="two-col">
+          <div class="box">
+            <div class="box-label">Research artifact · Round 01–02</div>
+            <h4>User Journey Map</h4>
+            <p>Mapped the full experience of an individual actively seeking addiction treatment — from initial awareness through resource access, capturing emotional states, friction points, and moments where the system currently fails.</p>
+            <!-- IMAGE: user journey map — swap src when ready -->
+            <div class="img-placeholder short" style="margin-top: 16px;">
+              <span>⬡</span>
+              User Journey Map
+            </div>
+          </div>
+          <div class="box">
+            <div class="box-label">Research artifact · Round 02–03</div>
+            <h4>Information Architecture</h4>
+            <p>Restructured IA based on how users actually navigate — by need and trust level, not by system category. Eliminates the fragmentation that made existing resources unusable.</p>
+            <div class="img-placeholder short" style="margin-top: 16px;">
+              <span>⬡</span>
+              Information Architecture
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal d2">
+        <div class="box-label" style="margin-bottom: 12px;">Final artifact · Round 03</div>
+        <div class="img-placeholder tall">
+          <span>⬡</span>
+          Hi-fidelity Prototype — Berry App
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── 04 SOLUTION ── -->
+<section class="section">
+  <div class="section-inner">
+    <div class="section-left reveal">
+      <div class="section-num">04</div>
+      <div class="section-tag">The Solution</div>
+      <h2 class="section-heading">Berry — a stigma-free gateway to support</h2>
+    </div>
+    <div class="content">
+
+      <div class="reveal">
+        <p class="body-text">Three key features, each directly traceable to a research finding — not to designer assumptions.</p>
+      </div>
+
+      <div class="reveal d1">
+        <div class="features">
+          <div class="feature">
+            <div class="feature-text">
+              <div class="feat-num">01</div>
+              <h4>Personalized local resource access — without stigma</h4>
+              <p>A bias-free onboarding flow lets users share information at their own pace. The main page then surfaces customized local resources and Peer Navigators based on what they've shared — meeting people where they are, not where the system expects them to be.</p>
+            </div>
+            <div class="feature-img">
+              <span>⬡</span>
+              Feature 01 Screen
+            </div>
+          </div>
+          <div class="feature">
+            <div class="feature-img">
+              <span>⬡</span>
+              Feature 02 Screen
+            </div>
+            <div class="feature-text">
+              <div class="feat-num">02</div>
+              <h4>Credible information + community-sourced trust</h4>
+              <p>Center detail pages include clear visit requirements, directions, and review systems segmented by user type — combining official data with community knowledge to make informal information trustworthy and actionable.</p>
+            </div>
+          </div>
+          <div class="feature">
+            <div class="feature-text">
+              <div class="feat-num">03</div>
+              <h4>Personal goal-setting for the whole journey</h4>
+              <p>Goal-setting that goes beyond drug use reduction — because users told us that's not how they think about recovery. Customizable goals around life quality, relationships, and daily wellbeing make the app a partner in a broader journey, not a clinical tool.</p>
+            </div>
+            <div class="feature-img">
+              <span>⬡</span>
+              Feature 03 Screen
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── REFLECTION ── -->
+<section class="section dark">
+  <div class="section-inner">
+    <div class="section-left reveal">
+      <div class="section-tag">Reflection</div>
+      <h2 class="section-heading">What I learned</h2>
+    </div>
+    <div class="r-list">
+      <div class="r-item reveal">
+        <span class="r-n">01</span>
+        <div class="r-body">
+          <h4>Evaluative research is generative — if you let it be</h4>
+          <p>Each round wasn't just validation — it fundamentally changed what we were building. The goal wasn't to confirm our design was right. It was to find out what it was missing. That's a different relationship with testing, and it produced a better product.</p>
+        </div>
+      </div>
+      <div class="r-item reveal d1">
+        <span class="r-n">02</span>
+        <div class="r-body">
+          <h4>For stigmatized populations, trust is the design problem</h4>
+          <p>Every decision — word choice, visual language, information architecture, the presence of a floating chat button — was a trust decision. Users weren't evaluating features. They were evaluating whether this was a system that understood them or one that would fail them again.</p>
+        </div>
+      </div>
+      <div class="r-item reveal d2">
+        <span class="r-n">03</span>
+        <div class="r-body">
+          <h4>Multi-stakeholder research requires holding multiple truths</h4>
+          <p>The client (UPMC), Peer Navigators, and end users all had different relationships to the same resource system. Research that flattened those perspectives would have missed what each group uniquely knew. The ability to hold all three — and design for the intersections — was the core skill this project developed.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<div class="footer-nav reveal">
+  <a href="lg.html">← LG Electronics</a>
+  <a href="index.html">
+    <div class="next-label">
+      <span>All Projects →</span>
+      <span class="next-name">Back to Work</span>
+    </div>
+  </a>
+</div>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  const cf = document.getElementById('cf');
+  let mx=0,my=0,fx=0,fy=0;
+  document.addEventListener('mousemove',e=>{ mx=e.clientX; my=e.clientY; cursor.style.left=mx+'px'; cursor.style.top=my+'px'; });
+  (function tick(){ fx+=(mx-fx)*0.1; fy+=(my-fy)*0.1; cf.style.left=fx+'px'; cf.style.top=fy+'px'; requestAnimationFrame(tick); })();
+  window.addEventListener('scroll',()=>{ document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60); });
+  const obs = new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); }); },{threshold:0.1});
+  document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>

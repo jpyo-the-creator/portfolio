@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S&I Corporation — Jiwon Pyo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --cream: #f7f4ef; --warm-white: #fdfcfa; --ink: #1a1814;
+    --ink-light: #5a5650; --ink-faint: #9a9490;
+    --accent: #c8a96e; --accent-pale: #e8dcc8; --line: rgba(26,24,20,0.1);
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--warm-white); color: var(--ink); cursor: none; overflow-x: hidden; }
+
+  .cursor { position: fixed; width: 8px; height: 8px; background: var(--ink); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); }
+  .cursor-follower { position: fixed; width: 36px; height: 36px; border: 1px solid var(--ink); border-radius: 50%; pointer-events: none; z-index: 9998; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); transform: translate(-50%,-50%); opacity: 0.4; }
+
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 28px 48px; background: rgba(253,252,250,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid transparent; transition: border-color 0.3s; }
+  nav.scrolled { border-color: var(--line); }
+  .nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 400; letter-spacing: 0.04em; color: var(--ink); text-decoration: none; }
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-light); text-decoration: none; transition: color 0.3s; }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-back { display: flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-light); text-decoration: none; transition: color 0.3s; }
+  .nav-back:hover { color: var(--ink); }
+
+  /* HERO */
+  .hero { height: 100vh; position: relative; overflow: hidden; display: flex; align-items: flex-end; background: var(--ink); }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(0deg, rgba(200,169,110,0.03) 0px, rgba(200,169,110,0.03) 1px, transparent 1px, transparent 48px),
+      repeating-linear-gradient(90deg, rgba(200,169,110,0.03) 0px, rgba(200,169,110,0.03) 1px, transparent 1px, transparent 48px),
+      linear-gradient(160deg, #1a1f2a 0%, #0e0c0a 60%, #1a1510 100%);
+    opacity: 0; animation: fadeIn 1.4s ease 0.1s forwards;
+  }
+  @keyframes fadeIn { to { opacity: 1; } }
+
+  /* Animated assumption→insight text in background */
+  .hero-bg-text {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(120px, 18vw, 240px);
+    font-weight: 300; color: rgba(200,169,110,0.04);
+    white-space: nowrap; letter-spacing: -0.04em;
+    pointer-events: none;
+    opacity: 0; animation: fadeIn 2s ease 0.6s forwards;
+  }
+
+  .hero-content { position: relative; z-index: 10; width: 100%; padding: 0 48px 64px; display: flex; justify-content: space-between; align-items: flex-end; }
+  .hero-left { opacity: 0; transform: translateY(24px); animation: up 0.9s cubic-bezier(0.16,1,0.3,1) 0.8s forwards; }
+  .hero-right { opacity: 0; transform: translateY(24px); animation: up 0.9s cubic-bezier(0.16,1,0.3,1) 1s forwards; text-align: right; }
+  @keyframes up { to { opacity: 1; transform: translateY(0); } }
+
+  .hero-eyebrow { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+  .hero-eyebrow::before { content: ''; display: block; width: 20px; height: 1px; background: var(--accent); }
+  .hero-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(40px,5.5vw,76px); font-weight: 300; line-height: 1.0; letter-spacing: -0.02em; color: var(--cream); }
+  .hero-title em { font-style: italic; color: var(--accent); }
+  .meta-line { font-size: 12px; color: rgba(247,244,239,0.4); letter-spacing: 0.04em; font-weight: 300; margin-bottom: 6px; }
+  .meta-line strong { color: rgba(247,244,239,0.7); font-weight: 400; }
+
+  /* CONTEXT BAR */
+  .context-bar { display: grid; grid-template-columns: repeat(4,1fr); gap: 1px; background: var(--line); }
+  .ctx-item { background: var(--cream); padding: 28px 32px; }
+  .ctx-item label { display: block; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 8px; }
+  .ctx-item span { font-size: 13px; color: var(--ink); font-weight: 300; line-height: 1.4; }
+
+  /* SECTIONS */
+  .section { padding: 96px 48px; border-bottom: 1px solid var(--line); }
+  .section.tinted { background: var(--cream); }
+  .section.dark { background: var(--ink); color: var(--cream); }
+  .section-inner { display: grid; grid-template-columns: 260px 1fr; gap: 80px; }
+  .section-left { position: sticky; top: 108px; }
+  .section-num { font-family: 'Cormorant Garamond', serif; font-size: 64px; font-weight: 300; color: var(--line); line-height: 1; margin-bottom: 12px; }
+  .section.dark .section-num { color: rgba(255,255,255,0.05); }
+  .section-tag { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .section-tag::before { content: ''; display: block; width: 14px; height: 1px; background: var(--accent); }
+  .section-heading { font-family: 'Cormorant Garamond', serif; font-size: clamp(20px,2.2vw,28px); font-weight: 400; line-height: 1.25; }
+  .section.dark .section-heading { color: var(--cream); }
+  .type-pill { display: inline-block; margin-top: 14px; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 10px; border: 1px solid var(--line); color: var(--ink-faint); border-radius: 20px; }
+
+  .content { display: flex; flex-direction: column; gap: 36px; }
+  .body-text { font-size: 15px; line-height: 1.85; color: var(--ink-light); font-weight: 300; max-width: 620px; }
+  .body-text strong { color: var(--ink); font-weight: 500; }
+  .section.dark .body-text { color: rgba(247,244,239,0.5); }
+  .section.dark .body-text strong { color: rgba(247,244,239,0.85); }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); }
+  .box { background: var(--warm-white); padding: 28px 24px; }
+  .section.tinted .box { background: var(--warm-white); }
+  .section.dark .box { background: rgba(255,255,255,0.03); }
+  .box-label { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 10px; }
+  .section.dark .box-label { color: rgba(247,244,239,0.2); }
+  .box h4 { font-size: 14px; font-weight: 500; margin-bottom: 8px; line-height: 1.3; }
+  .section.dark .box h4 { color: var(--cream); }
+  .box p { font-size: 13px; line-height: 1.72; color: var(--ink-light); font-weight: 300; }
+  .section.dark .box p { color: rgba(247,244,239,0.4); }
+
+  .pull-quote { border-left: 2px solid var(--accent); padding: 28px 28px; background: rgba(200,169,110,0.06); max-width: 620px; }
+  .section.dark .pull-quote { background: rgba(200,169,110,0.08); }
+  .pull-quote p { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-style: italic; font-weight: 300; line-height: 1.6; color: var(--ink); margin-bottom: 10px; }
+  .section.dark .pull-quote p { color: var(--cream); }
+  .pull-quote cite { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint); font-style: normal; }
+
+  /* Workshop timeline */
+  .workshop-timeline {
+    display: flex; flex-direction: column; gap: 0; max-width: 620px;
+    border: 1px solid var(--line);
+  }
+  .wt-row {
+    display: grid; grid-template-columns: 100px 1fr;
+    gap: 0; border-bottom: 1px solid var(--line);
+  }
+  .wt-row:last-child { border-bottom: none; }
+  .wt-label {
+    padding: 16px 20px;
+    background: rgba(200,169,110,0.08);
+    border-right: 1px solid var(--line);
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--accent); display: flex; align-items: center;
+  }
+  .wt-content { padding: 16px 20px; }
+  .wt-content h5 { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+  .wt-content p { font-size: 12px; line-height: 1.6; color: var(--ink-light); font-weight: 300; }
+
+  /* Assumption vs Insight table */
+  .avi-table { display: flex; flex-direction: column; gap: 1px; background: var(--line); max-width: 620px; }
+  .avi-row { display: grid; grid-template-columns: 1fr 24px 1fr; gap: 1px; background: var(--line); }
+  .avi-cell { background: var(--warm-white); padding: 20px 22px; font-size: 13px; line-height: 1.6; font-weight: 300; }
+  .section.tinted .avi-cell { background: var(--warm-white); }
+  .avi-cell.assumption { color: var(--ink-faint); }
+  .avi-cell.insight { color: var(--ink); font-weight: 400; }
+  .avi-cell.insight strong { color: var(--accent); }
+  .avi-arrow { background: var(--line); display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--accent); }
+  .avi-header { display: grid; grid-template-columns: 1fr 24px 1fr; gap: 1px; background: var(--line); }
+  .avi-header-cell { background: rgba(200,169,110,0.1); padding: 10px 22px; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
+  .avi-header-cell.mid { background: var(--line); }
+
+  /* Insights */
+  .insight-cards { display: flex; flex-direction: column; gap: 1px; background: var(--line); }
+  .insight-card { background: var(--warm-white); padding: 32px 28px; display: grid; grid-template-columns: 80px 1fr; gap: 24px; align-items: start; }
+  .section.tinted .insight-card { background: var(--warm-white); }
+  .insight-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 48px; font-weight: 300; color: var(--accent); opacity: 0.3;
+    line-height: 1;
+  }
+  .insight-body h4 { font-size: 16px; font-weight: 500; margin-bottom: 4px; line-height: 1.2; }
+  .insight-body .insight-sub { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; display: block; }
+  .insight-body p { font-size: 13px; line-height: 1.72; color: var(--ink-light); font-weight: 300; }
+  .insight-body .impact-pill {
+    display: inline-block; margin-top: 14px;
+    font-size: 12px; padding: 6px 14px;
+    background: rgba(200,169,110,0.1); color: var(--accent);
+    border-radius: 2px;
+  }
+
+  /* Stats row */
+  .stats-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--line); }
+  .stat-box { background: var(--warm-white); padding: 28px 24px; }
+  .section.tinted .stat-box { background: var(--warm-white); }
+  .stat-box .num { font-family: 'Cormorant Garamond', serif; font-size: 48px; font-weight: 300; color: var(--ink); line-height: 1; margin-bottom: 6px; }
+  .stat-box .num span { font-size: 24px; color: var(--accent); }
+  .stat-box .lbl { font-size: 12px; color: var(--ink-faint); line-height: 1.5; }
+
+  /* Reflection */
+  .r-list { display: flex; flex-direction: column; max-width: 640px; }
+  .r-item { display: grid; grid-template-columns: 36px 1fr; gap: 20px; padding: 28px 0; border-bottom: 1px solid rgba(255,255,255,0.07); }
+  .r-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .r-n { font-family: 'Cormorant Garamond', serif; font-size: 13px; font-style: italic; color: var(--accent); padding-top: 4px; }
+  .r-body h4 { font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--cream); }
+  .r-body p { font-size: 13px; line-height: 1.78; color: rgba(247,244,239,0.45); font-weight: 300; }
+
+  .footer-nav { padding: 56px 48px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); }
+  .footer-nav a { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-light); text-decoration: none; display: flex; align-items: center; gap: 10px; transition: color 0.3s; }
+  .footer-nav a:hover { color: var(--ink); }
+  .next-label { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .next-name { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 300; color: var(--ink); letter-spacing: -0.01em; }
+
+  .reveal { opacity: 0; transform: translateY(28px); transition: all 0.85s cubic-bezier(0.16,1,0.3,1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .d1 { transition-delay: 0.1s; } .d2 { transition-delay: 0.2s; } .d3 { transition-delay: 0.3s; }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="cf"></div>
+
+<nav id="nav">
+  <a href="index.html" class="nav-back">← Back</a>
+  <a href="index.html" class="nav-logo">Jiwon Pyo</a>
+  <ul class="nav-links">
+    <li><a href="index.html#work">Work</a></li>
+    <li><a href="index.html#about">About</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-bg-text">Assumption</div>
+  <div class="hero-content">
+    <div class="hero-left">
+      <div class="hero-eyebrow">S&I Corporation · WOWDLAB</div>
+      <h1 class="hero-title">
+        From assumption<br>to <em>strategic</em><br>insight.
+      </h1>
+    </div>
+    <div class="hero-right">
+      <p class="meta-line"><strong>Role</strong> &nbsp; UX Researcher & Project Manager</p>
+      <p class="meta-line"><strong>Duration</strong> &nbsp; 5 months</p>
+      <p class="meta-line"><strong>Scale</strong> &nbsp; 14 interviews · 68 participants · 12 client workshops</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTEXT BAR -->
+<div class="context-bar reveal">
+  <div class="ctx-item"><label>Client</label><span>S&I Corporation — Korea's leading Facility Management company</span></div>
+  <div class="ctx-item"><label>Challenge</label><span>Market entry strategy for small & mid-size building sector</span></div>
+  <div class="ctx-item"><label>My role</label><span>Led end-to-end research + PM under senior consultant</span></div>
+  <div class="ctx-item"><label>Impact</label><span>Executive buy-in · Product roadmap · Business model shift</span></div>
+</div>
+
+<!-- ── 01 APPROACH ── -->
+<section class="section tinted">
+  <div class="section-inner">
+    <div class="section-left reveal">
+      <div class="section-num">01</div>
+      <div class="section-tag">The Approach</div>
+      <h2 class="section-heading">Research that brings the client inside the process</h2>
+      <span class="type-pill">Generative Research</span>
+    </div>
+    <div class="content">
+
+      <div class="reveal">
+        <p class="body-text">
+          S&I Corporation — dominant in large-scale facility management for 20+ years — wanted to expand into the small and mid-size building market, where 80% of Korea's buildings sit. They needed to know: <strong>who are the real users, what do they actually need, and how do we design a product that earns adoption in a market we've never served?</strong>
+        </p>
+      </div>
+
+      <div class="reveal d1">
+        <div class="pull-quote">
+          <p>Most research consultancies deliver findings at the end. We structured this project so the client team was part of the discovery — every week, not just at kickoff and final presentation.</p>
+          <cite>— Project approach, 2022</cite>
+        </div>
+      </div>
+
+      <div class="reveal d1">
+        <p class="body-text" style="margin-bottom: 20px;"><strong>12 client workshops — woven into the research, not added after</strong></p>
+        <div class="workshop-timeline">
+          <div class="wt-row">
+            <div class="wt-label">Research planning</div>
+            <div class="wt-content"><h5>Assumption mapping & research design</h5><p>Surfaced the client team's assumptions about who their users were — before a single interview. Made implicit beliefs explicit so research could test them.</p></div>
+          </div>
+          <div class="wt-row">
+            <div class="wt-label">Weekly sync</div>
+            <div class="wt-content"><h5>Ongoing insight sharing & direction alignment</h5><p>1–2 workshops per week alongside active recruiting, interviewing, and analysis. Client team reacted to emerging findings in real time — not six weeks later.</p></div>
+          </div>
+          <div class="wt-row">
+            <div class="wt-label">Co-synthesis</div>
+            <div class="wt-content"><h5>Persona development with the product team</h5><p>Product, strategy, and service teams worked with us to build personas — not receive them. Ensured findings became frameworks they understood and owned.</p></div>
+          </div>
+          <div class="wt-row">
+            <div class="wt-label">Evaluative</div>
+            <div class="wt-content"><h5>Concept testing & business model validation</h5><p>7 evaluative interviews and 35 surveys to test whether the strategic direction the team had converged on was actually viable with real users.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal d2">
+        <div class="two-col">
+          <div class="box">
+            <div class="box-label">Scale of research</div>
+            <h4>End-to-end, mixed methods</h4>
+            <p>14 generative interviews · 68 stakeholder participants · 35 competitive analyses · 7 evaluative interviews · 10 supplier interviews · 35-person survey</p>
+          </div>
+          <div class="box">
+            <div class="box-label">What made it different</div>
+            <h4>Consulting, not reporting</h4>
+            <p>Weekly workshops meant the client team developed intuitions alongside us. When findings challenged their assumptions, they'd already seen the evidence evolve — not received a final verdict.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── 02 THREE INSIGHTS ── -->
+<section class="section">
+  <div class="section-inner">
+    <div class="section-left reveal">
+      <div class="section-num">02</div>
+      <div class="section-tag">Key Findings</div>
+      <h2 class="section-heading">Three assumptions the research overturned</h2>
+    </div>
+    <div class="content">
+
+      <div class="reveal">
+        <p class="body-text">
+          The client started with a clear picture of their user. Research replaced that picture with a more complex, more accurate one — and each shift had direct consequences for product and strategy.
+        </p>
+      </div>
+
+      <div class="reveal d1">
+        <div class="avi-table">
+          <div class="avi-header">
+            <div class="avi-header-cell">Initial assumption</div>
+            <div class="avi-header-cell mid"></div>
+            <div class="avi-header-cell">Research finding</div>
+          </div>
+          <div class="avi-row">
+            <div class="avi-cell assumption">Small-building owners are the primary user group</div>
+            <div class="avi-arrow">→</div>
+            <div class="avi-cell insight">Owners have radically different needs by experience & investment horizon. <strong>Tenant admin teams are an overlooked power user.</strong></div>
+          </div>
+          <div class="avi-row">
+            <div class="avi-cell assumption">Users want Facility Management tools, organized by service category</div>
+            <div class="avi-arrow">→</div>
+            <div class="avi-cell insight">Users don't think in industry categories. They think in <strong>jobs: revenue, time, conflict, information.</strong> Product structure should follow their logic, not ours.</div>
+          </div>
+          <div class="avi-row">
+            <div class="avi-cell assumption">Building management is reactive by nature</div>
+            <div class="avi-arrow">→</div>
+            <div class="avi-cell insight">Reactivity is a pain point, not a preference. Users <strong>want to manage proactively</strong> — they lack the tools and information to do so.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal d2">
+        <div class="insight-cards">
+          <div class="insight-card">
+            <span class="insight-num">01</span>
+            <div class="insight-body">
+              <span class="insight-sub">Persona Segmentation</span>
+              <h4>Not all building owners have the same needs — and tenants are another power user entirely</h4>
+              <p>Research revealed three distinct owner types: experienced long-term owners, short-term investors, and first-time owners — each with fundamentally different needs and relationships to management tools. More critically, tenant admin teams — responsible for all office operations alone — showed the highest willingness to use the service regularly, yet weren't in the original user scope.</p>
+              <span class="impact-pill">49% of tenants rated the service 4+/5 in usefulness</span>
+            </div>
+          </div>
+          <div class="insight-card">
+            <span class="insight-num">02</span>
+            <div class="insight-body">
+              <span class="insight-sub">Jobs-to-be-Done Reframe</span>
+              <h4>Users don't think in industry categories</h4>
+              <p>The product was initially structured around facility management categories (FM, PM, LM). But users described their needs through the lens of outcomes: increasing rental income, resolving tenant conflicts, finding reliable vendors, reducing repetitive tasks. Restructuring the product around five Jobs-to-be-Done — Revenue, Time, Space, Conflict, Information — aligned the service with how users actually think.</p>
+            </div>
+          </div>
+          <div class="insight-card">
+            <span class="insight-num">03</span>
+            <div class="insight-body">
+              <span class="insight-sub">Behavioral Pattern Analysis</span>
+              <h4>Reactive management is a problem to solve, not a market to serve</h4>
+              <p>Building owners and tenants respond to problems after they occur — not because they prefer it that way, but because they lack structured information and predictive tools. This reframed the product's value proposition: from "help people manage buildings" to "shift building management from reactive to proactive." That's a different product, with a different core feature set.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── 03 IMPACT ── -->
+<section class="section tinted">
+  <div class="section-inner">
+    <div class="section-left reveal">
+      <div class="section-num">03</div>
+      <div class="section-tag">Impact</div>
+      <h2 class="section-heading">Research that moved decisions, not just decks</h2>
+    </div>
+    <div class="content">
+
+      <div class="reveal">
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="num">12</div>
+            <div class="lbl">Client workshops — research and alignment, running in parallel throughout</div>
+          </div>
+          <div class="stat-box">
+            <div class="num">4</div>
+            <div class="lbl">Persona profiles that redefined the target user segmentation</div>
+          </div>
+          <div class="stat-box">
+            <div class="num">3</div>
+            <div class="lbl">Core assumptions overturned, each shaping product and strategy</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal d1">
+        <div class="two-col">
+          <div class="box">
+            <div class="box-label">Strategic impact</div>
+            <h4>Executive buy-in secured</h4>
+            <p>UX insights were synthesized into a product roadmap and business model that secured executive approval — directly influencing the client's digital transformation direction in the small building market.</p>
+          </div>
+          <div class="box">
+            <div class="box-label">Product impact</div>
+            <h4>Needs-based framework adopted across teams</h4>
+            <p>Product, strategy, and service teams adopted the Jobs-to-be-Done framework as their shared language. The shift from FM-category thinking to user-outcome thinking restructured how the whole team approached the product.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal d2">
+        <div class="pull-quote">
+          <p>The 12 workshops weren't overhead — they were the mechanism by which research became decision. By the time findings were finalized, the client team had already internalized them.</p>
+          <cite>— Reflection</cite>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── REFLECTION ── -->
+<section class="section dark">
+  <div class="section-inner">
+    <div class="section-left reveal">
+      <div class="section-tag">Reflection</div>
+      <h2 class="section-heading">What I learned</h2>
+    </div>
+    <div class="r-list">
+      <div class="r-item reveal">
+        <span class="r-n">01</span>
+        <div class="r-body">
+          <h4>Research that's delivered is different from research that's lived</h4>
+          <p>The 12 workshops weren't just checkpoints — they were how findings became real for the client. When people participate in discovering an insight, they don't need to be convinced of it. That's a fundamentally different model of research consulting than kickoff → mid-report → final delivery.</p>
+        </div>
+      </div>
+      <div class="r-item reveal d1">
+        <span class="r-n">02</span>
+        <div class="r-body">
+          <h4>The best research challenges the brief, not just the problem</h4>
+          <p>We started with "how do we design for building owners?" and ended with a completely different segmentation. That required the confidence to bring contradictory evidence to a client who had already formed strong assumptions — and the relationship, built through ongoing workshops, to make that conversation productive rather than defensive.</p>
+        </div>
+      </div>
+      <div class="r-item reveal d2">
+        <span class="r-n">03</span>
+        <div class="r-body">
+          <h4>Managing research and managing stakeholders are the same job</h4>
+          <p>As PM under a senior consultant, I ran recruiting, interviews, synthesis, and workshop facilitation simultaneously. What I learned was that the research process and the client relationship process aren't separate tracks — how you involve people shapes what they're willing to hear from you.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<div class="footer-nav reveal">
+  <a href="imf.html">← IMF Creative Lab</a>
+  <a href="lg.html">
+    <div class="next-label">
+      <span>Next Project →</span>
+      <span class="next-name">LG Electronics</span>
+    </div>
+  </a>
+</div>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  const cf = document.getElementById('cf');
+  let mx=0,my=0,fx=0,fy=0;
+  document.addEventListener('mousemove',e=>{ mx=e.clientX; my=e.clientY; cursor.style.left=mx+'px'; cursor.style.top=my+'px'; });
+  (function tick(){ fx+=(mx-fx)*0.1; fy+=(my-fy)*0.1; cf.style.left=fx+'px'; cf.style.top=fy+'px'; requestAnimationFrame(tick); })();
+  window.addEventListener('scroll',()=>{ document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60); });
+  const obs = new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); }); },{threshold:0.1});
+  document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>

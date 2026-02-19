@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jiwon Pyo — Strategic Designer & UX Researcher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --cream: #f7f4ef; --warm-white: #fdfcfa; --ink: #1a1814;
+    --ink-light: #5a5650; --ink-faint: #9a9490;
+    --accent: #c8a96e; --accent-pale: #e8dcc8; --line: rgba(26,24,20,0.1);
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--warm-white); color: var(--ink); cursor: none; overflow-x: hidden; }
+
+  .cursor { position: fixed; width: 8px; height: 8px; background: var(--ink); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); }
+  .cursor-follower { position: fixed; width: 36px; height: 36px; border: 1px solid var(--ink); border-radius: 50%; pointer-events: none; z-index: 9998; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); transform: translate(-50%,-50%); opacity: 0.4; }
+
+  /* NAV */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 28px 48px; transition: all 0.3s; }
+  nav.scrolled { background: rgba(253,252,250,0.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 400; letter-spacing: 0.04em; color: var(--ink); text-decoration: none; }
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-light); text-decoration: none; transition: color 0.3s; }
+  .nav-links a:hover { color: var(--ink); }
+
+  /* HERO */
+  .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 48px 64px; position: relative; overflow: hidden; background: var(--cream); }
+  .hero-grid { position: absolute; inset: 0; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 80px 80px; opacity: 0; animation: fadeIn 2s ease 0.5s forwards; }
+  .hero-orb { position: absolute; top: 15%; right: 8%; width: 480px; height: 480px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #e8dcc8, #d4c4a8 40%, #c8a96e 70%, transparent); opacity: 0; filter: blur(60px); animation: orbIn 2.5s ease 0.3s forwards; pointer-events: none; }
+  @keyframes fadeIn { to { opacity: 1; } }
+  @keyframes orbIn { to { opacity: 0.6; } }
+
+  .hero-tag { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 32px; opacity: 0; transform: translateY(20px); animation: fadeUp 0.8s ease 0.8s forwards; }
+  .hero-headline { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(56px,8vw,120px); line-height: 0.95; letter-spacing: -0.02em; color: var(--ink); max-width: 900px; margin-bottom: 48px; }
+  .hero-headline .line { display: block; overflow: hidden; }
+  .hero-headline .line span { display: block; transform: translateY(110%); animation: slideUp 1s cubic-bezier(0.16,1,0.3,1) forwards; }
+  .hero-headline .line:nth-child(1) span { animation-delay: 0.9s; }
+  .hero-headline .line:nth-child(2) span { animation-delay: 1.05s; }
+  .hero-headline .line:nth-child(3) span { animation-delay: 1.2s; }
+  .hero-headline .line:nth-child(4) span { animation-delay: 1.35s; }
+  .hero-headline .italic { font-style: italic; color: var(--accent); }
+  @keyframes slideUp { to { transform: translateY(0); } }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+  .hero-bottom { display: flex; justify-content: space-between; align-items: flex-end; opacity: 0; animation: fadeUp 0.8s ease 1.8s forwards; }
+  .hero-desc { font-size: 15px; line-height: 1.7; color: var(--ink-light); max-width: 360px; font-weight: 300; }
+  .hero-cta { display: flex; align-items: center; gap: 16px; text-decoration: none; color: var(--ink); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .hero-cta .arrow-circle { width: 52px; height: 52px; border: 1px solid var(--ink); border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: all 0.4s ease; font-size: 18px; }
+  .hero-cta:hover .arrow-circle { background: var(--ink); color: var(--warm-white); transform: rotate(45deg); }
+
+  .scroll-indicator { position: absolute; right: 48px; bottom: 64px; display: flex; flex-direction: column; align-items: center; gap: 8px; opacity: 0; animation: fadeUp 0.8s ease 2.2s forwards; }
+  .scroll-indicator span { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-light); writing-mode: vertical-rl; }
+  .scroll-line { width: 1px; height: 60px; background: var(--line); position: relative; overflow: hidden; }
+  .scroll-line::after { content: ''; position: absolute; top: -100%; left: 0; width: 1px; height: 100%; background: var(--accent); animation: scrollDown 2s ease-in-out infinite 2.5s; }
+  @keyframes scrollDown { 0% { top: -100%; } 100% { top: 100%; } }
+
+  /* MARQUEE */
+  .marquee-wrap { background: var(--ink); padding: 18px 0; overflow: hidden; white-space: nowrap; }
+  .marquee-track { display: inline-flex; animation: marquee 22s linear infinite; }
+  .marquee-track span { color: var(--cream); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; padding: 0 40px; opacity: 0.6; }
+  .marquee-track .dot { color: var(--accent); opacity: 1; padding: 0; }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* PROJECTS */
+  .section-projects { padding: 120px 48px; background: var(--warm-white); }
+  .section-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 80px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+  .section-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(36px,5vw,64px); font-weight: 300; letter-spacing: -0.02em; }
+  .section-count { font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-light); }
+
+  .projects-list { display: flex; flex-direction: column; }
+  .project-item { display: grid; grid-template-columns: 80px 1fr 40px; gap: 40px; align-items: center; padding: 40px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); position: relative; transition: all 0.4s ease; overflow: hidden; }
+  .project-item::before { content: ''; position: absolute; inset: 0; background: var(--cream); transform: scaleX(0); transform-origin: left; transition: transform 0.5s cubic-bezier(0.16,1,0.3,1); z-index: 0; }
+  .project-item:hover::before { transform: scaleX(1); }
+  .project-item > * { position: relative; z-index: 1; }
+  .project-num { font-family: 'Cormorant Garamond', serif; font-size: 13px; color: var(--ink-faint); font-style: italic; }
+  .project-info h3 { font-family: 'Cormorant Garamond', serif; font-size: clamp(22px,2.8vw,36px); font-weight: 400; line-height: 1.2; margin-bottom: 10px; transition: letter-spacing 0.4s ease; }
+  .project-item:hover .project-info h3 { letter-spacing: 0.01em; }
+  .project-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  .project-tags span { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-light); padding: 4px 10px; border: 1px solid var(--line); border-radius: 20px; transition: all 0.3s; }
+  .project-item:hover .project-tags span { border-color: var(--accent); color: var(--accent); }
+  .project-arrow { font-size: 18px; color: var(--ink-faint); opacity: 0; transition: all 0.4s ease; justify-self: end; }
+  .project-item:hover .project-arrow { opacity: 1; transform: translateX(4px); color: var(--accent); }
+
+  /* ABOUT */
+  .section-about { padding: 120px 48px; background: var(--cream); display: grid; grid-template-columns: 1fr 1fr; gap: 120px; align-items: start; }
+  .about-eyebrow { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+  .about-eyebrow::before { content: ''; display: block; width: 14px; height: 1px; background: var(--accent); }
+  .about-left h2 { font-family: 'Cormorant Garamond', serif; font-size: clamp(32px,3.5vw,52px); font-weight: 300; line-height: 1.2; margin-bottom: 28px; letter-spacing: -0.02em; }
+  .about-left h2 em { font-style: italic; color: var(--accent); }
+  .about-left p { font-size: 15px; line-height: 1.85; color: var(--ink-light); font-weight: 300; margin-bottom: 14px; max-width: 480px; }
+  .about-links { display: flex; gap: 16px; margin-top: 36px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 13px 24px; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; transition: all 0.3s; }
+  .btn-filled { background: var(--ink); color: var(--warm-white); }
+  .btn-filled:hover { background: var(--accent); }
+  .btn-outline { border: 1px solid var(--ink); color: var(--ink); }
+  .btn-outline:hover { background: var(--ink); color: var(--warm-white); }
+
+  .skills-label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+  .skills-label::before { content: ''; display: block; width: 14px; height: 1px; background: var(--accent); }
+  .skills-list { display: flex; flex-direction: column; gap: 1px; background: var(--line); }
+  .skill-row { background: var(--warm-white); padding: 18px 22px; display: grid; grid-template-columns: 180px 1fr; gap: 20px; align-items: start; transition: background 0.3s; }
+  .skill-row:hover { background: rgba(200,169,110,0.06); }
+  .skill-name { font-size: 13px; font-weight: 500; color: var(--ink); }
+  .skill-desc { font-size: 12px; line-height: 1.6; color: var(--ink-faint); font-weight: 300; }
+  .about-stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); margin-top: 1px; }
+  .about-stat { background: var(--warm-white); padding: 24px; }
+  .about-stat .num { font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 300; color: var(--ink); line-height: 1; margin-bottom: 4px; }
+  .about-stat .num span { font-size: 20px; color: var(--accent); }
+  .about-stat .lbl { font-size: 11px; color: var(--ink-faint); }
+
+  /* FOOTER */
+  footer { background: var(--ink); padding: 80px 48px 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; }
+  .footer-cta h2 { font-family: 'Cormorant Garamond', serif; font-size: clamp(32px,4vw,56px); font-weight: 300; line-height: 1.1; letter-spacing: -0.02em; color: var(--cream); margin-bottom: 28px; }
+  .footer-cta h2 em { font-style: italic; color: var(--accent); }
+  .email-link { display: inline-flex; align-items: center; gap: 12px; font-size: 15px; color: var(--cream); text-decoration: none; border-bottom: 1px solid rgba(247,244,239,0.2); padding-bottom: 8px; transition: all 0.3s; }
+  .email-link:hover { color: var(--accent); border-color: var(--accent); gap: 20px; }
+  .footer-right { display: flex; flex-direction: column; justify-content: space-between; }
+  .footer-links { display: flex; gap: 32px; list-style: none; }
+  .footer-links a { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(247,244,239,0.4); text-decoration: none; transition: color 0.3s; }
+  .footer-links a:hover { color: var(--accent); }
+  .footer-bottom { grid-column: 1/-1; padding-top: 48px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; font-size: 12px; color: rgba(247,244,239,0.25); letter-spacing: 0.06em; }
+
+  .reveal { opacity: 0; transform: translateY(32px); transition: all 0.9s cubic-bezier(0.16,1,0.3,1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .d1 { transition-delay: 0.1s; } .d2 { transition-delay: 0.2s; } .d3 { transition-delay: 0.3s; }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="cf"></div>
+
+<nav id="nav">
+  <a href="index.html" class="nav-logo">Jiwon Pyo</a>
+  <ul class="nav-links">
+    <li><a href="#work">Work</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="resume.pdf">Resume</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-orb"></div>
+  <div class="hero-tag">Strategic Designer · UX Researcher · Seoul → NYC</div>
+  <h1 class="hero-headline">
+    <span class="line"><span>Designing</span></span>
+    <span class="line"><span><em class="italic">Meaningful</em></span></span>
+    <span class="line"><span>Change Through</span></span>
+    <span class="line"><span>Research.</span></span>
+  </h1>
+  <div class="hero-bottom">
+    <p class="hero-desc">Bridging deep human understanding with business strategy and systems-level thinking.</p>
+    <a href="#work" class="hero-cta">
+      <span>View Work</span>
+      <span class="arrow-circle">↓</span>
+    </a>
+  </div>
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    <span>scroll</span>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span>Strategic Design</span><span class="dot">✦</span>
+    <span>UX Research</span><span class="dot">✦</span>
+    <span>Service Design</span><span class="dot">✦</span>
+    <span>Organizational Change</span><span class="dot">✦</span>
+    <span>CX / EX Design</span><span class="dot">✦</span>
+    <span>Workshop Facilitation</span><span class="dot">✦</span>
+    <span>Strategic Design</span><span class="dot">✦</span>
+    <span>UX Research</span><span class="dot">✦</span>
+    <span>Service Design</span><span class="dot">✦</span>
+    <span>Organizational Change</span><span class="dot">✦</span>
+    <span>CX / EX Design</span><span class="dot">✦</span>
+    <span>Workshop Facilitation</span><span class="dot">✦</span>
+  </div>
+</div>
+
+<!-- PROJECTS -->
+<section class="section-projects" id="work">
+  <div class="section-header reveal">
+    <h2 class="section-title">Selected<br><em style="font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--accent)">Projects</em></h2>
+    <span class="section-count">04 Works</span>
+  </div>
+  <div class="projects-list">
+
+    <a class="project-item reveal" href="imf.html">
+      <span class="project-num">01</span>
+      <div class="project-info">
+        <h3>AI Forecasting & Public Finance Research</h3>
+        <div class="project-tags">
+          <span>Generative Research</span>
+          <span>Evaluative Research</span>
+          <span>Public Sector</span>
+        </div>
+      </div>
+      <span class="project-arrow">→</span>
+    </a>
+
+    <a class="project-item reveal d1" href="si.html">
+      <span class="project-num">02</span>
+      <div class="project-info">
+        <h3>Market Entry Strategy for Building Management Platform</h3>
+        <div class="project-tags">
+          <span>Generative Research</span>
+          <span>Strategic Design</span>
+          <span>Real Estate · FM</span>
+        </div>
+      </div>
+      <span class="project-arrow">→</span>
+    </a>
+
+    <a class="project-item reveal d2" href="lg.html">
+      <span class="project-num">03</span>
+      <div class="project-info">
+        <h3>Redesigning How an Organization Creates Customer Value</h3>
+        <div class="project-tags">
+          <span>CX / EX Design</span>
+          <span>Organizational Change</span>
+          <span>Consumer Tech</span>
+        </div>
+      </div>
+      <span class="project-arrow">→</span>
+    </a>
+
+    <a class="project-item reveal d3" href="berry.html">
+      <span class="project-num">04</span>
+      <div class="project-info">
+        <h3>Resource Navigation App for People in Opioid Crisis</h3>
+        <div class="project-tags">
+          <span>Evaluative Research</span>
+          <span>Service Design</span>
+          <span>Healthcare</span>
+        </div>
+      </div>
+      <span class="project-arrow">→</span>
+    </a>
+
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="section-about" id="about">
+  <div class="about-left reveal">
+    <div class="about-eyebrow">About</div>
+    <h2>Research that moves<br>organizations to <em>act.</em></h2>
+    <p>I'm a strategic designer and UX researcher working at the intersection of human understanding, business strategy, and systems-level change. I've worked across public institutions, large corporates, and healthcare — finding the real problem before designing toward it.</p>
+    <p>Currently based in New York, open to design strategy, UX research, and service design roles in complex systems — finance, healthcare, public sector.</p>
+    <div class="about-links">
+      <a href="mailto:jiwonpyo14@gmail.com" class="btn btn-filled">Say Hello</a>
+      <a href="https://www.linkedin.com/in/jiwonpyo/" class="btn btn-outline" target="_blank">LinkedIn ↗</a>
+    </div>
+  </div>
+
+  <div class="about-right reveal d2">
+    <div class="skills-label">Skills & Methods</div>
+    <div class="skills-list">
+      <div class="skill-row">
+        <span class="skill-name">Generative Research</span>
+        <span class="skill-desc">In-depth interviews, contextual inquiry, stakeholder mapping, synthesis</span>
+      </div>
+      <div class="skill-row">
+        <span class="skill-name">Evaluative Research</span>
+        <span class="skill-desc">Prototype testing, think-aloud, task scenarios, survey design</span>
+      </div>
+      <div class="skill-row">
+        <span class="skill-name">Strategic Design</span>
+        <span class="skill-desc">Problem reframing, opportunity mapping, roadmap development</span>
+      </div>
+      <div class="skill-row">
+        <span class="skill-name">Service Design</span>
+        <span class="skill-desc">Service blueprints, journey mapping, systems thinking, IA</span>
+      </div>
+      <div class="skill-row">
+        <span class="skill-name">Workshop Facilitation</span>
+        <span class="skill-desc">Co-design sessions, cross-functional alignment, ideation design</span>
+      </div>
+      <div class="skill-row">
+        <span class="skill-name">Organizational Change</span>
+        <span class="skill-desc">CX/EX design, capability building, change management</span>
+      </div>
+    </div>
+    <div class="about-stat-row">
+      <div class="about-stat">
+        <div class="num">5<span>+</span></div>
+        <div class="lbl">Years of experience</div>
+      </div>
+      <div class="about-stat">
+        <div class="num">150<span>+</span></div>
+        <div class="lbl">Workshops facilitated</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-cta reveal">
+    <h2>Let's create<br>something <em>remarkable.</em></h2>
+    <a href="mailto:jiwonpyo14@gmail.com" class="email-link">jiwonpyo14@gmail.com →</a>
+  </div>
+  <div class="footer-right reveal d2">
+    <ul class="footer-links">
+      <li><a href="#work">Work</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="resume.pdf">Resume</a></li>
+    </ul>
+    <ul class="footer-links">
+      <li><a href="https://www.linkedin.com/in/jiwonpyo/" target="_blank">LinkedIn</a></li>
+      <li><a href="mailto:jiwonpyo14@gmail.com">Email</a></li>
+    </ul>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 Jiwon Pyo. All rights reserved.</span>
+    <span>Seoul → New York</span>
+  </div>
+</footer>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  const cf = document.getElementById('cf');
+  let mx=0,my=0,fx=0,fy=0;
+  document.addEventListener('mousemove',e=>{ mx=e.clientX; my=e.clientY; cursor.style.left=mx+'px'; cursor.style.top=my+'px'; });
+  (function tick(){ fx+=(mx-fx)*0.1; fy+=(my-fy)*0.1; cf.style.left=fx+'px'; cf.style.top=fy+'px'; requestAnimationFrame(tick); })();
+  window.addEventListener('scroll',()=>{ document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60); });
+  const obs = new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); }); },{threshold:0.12});
+  document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
